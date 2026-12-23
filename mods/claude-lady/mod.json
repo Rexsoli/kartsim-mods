@@ -1,4 +1,4 @@
 { "format": 1, "id": "claude-lady", "name": { "en": "Lady Claude (rider)", "zh": "克劳德大小姐（车手）" }, "author": "Rexsoli", "version": "0.2.0",
   "description": { "en": "A new rider model with six face expressions and seated/finish poses. The game's own skeleton and driving motions are read from the player's own game files at run time.", "zh": "全新的车手模型，六个表情，坐姿和冲线动作。骨骼和驾驶动作在运行时从玩家自己的游戏文件里读取。" },
-  "license": "CC-BY-NC-4.0", "types": ["rider", "motion"], "karts": ["*"],
+  "license": "MIT (code .ts) AND CC-BY-NC-4.0 (models, pictures)", "types": ["rider", "motion"], "karts": ["*"],
   "data": ["claude/face-0.png","claude/face-1.png","claude/face-10.png","claude/face-11.png","claude/face-2.png","claude/face-3.png","claude/face-9.png","claude/rider.bin","claude/strand.png"], "code": "mod.ts", "options": { "skin": ["claude", "off"] } }

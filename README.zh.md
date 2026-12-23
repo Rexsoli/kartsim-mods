@@ -40,3 +40,7 @@ node loader/build.mjs                            # 生成 ./build/（不要提�
 ## 声明
 
 爱好者作品，非官方，与 OpenAI、Anthropic 和游戏公司无关；标志和角色归各自所有者，仅限非商用。部分图片由 ChatGPT 生成。
+
+## 许可证
+
+代码 MIT，模型和图片 CC BY-NC 4.0（署名、不可商用）。细节和不在授权范围内的内容（标志、KartSim）见 [LICENSES.md](LICENSES.md)。

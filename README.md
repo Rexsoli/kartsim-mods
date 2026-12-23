@@ -39,7 +39,9 @@ What is and is not inside them: [docs/provenance.md](docs/provenance.md). More (
 - Unpacking refuses any path that would leave the mod folder.
 - Do not upload game files. See [docs/rules.md](docs/rules.md).
 
-License: see [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md) (not final).
+## License
+
+Code: MIT. Models and pictures: CC BY-NC 4.0. Details and exclusions (logos, KartSim): [LICENSES.md](LICENSES.md).
 
 ## Disclaimer
 
