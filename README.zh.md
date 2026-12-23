@@ -2,18 +2,17 @@
 
 给你自己那份 KartSim 做和分享 mod 的独立工具包：车手、服装、车辆涂装、动作和表情。**它不修改 KartSim**：只读取你本机的 KartSim 源码，把自己的页面构建到本文件夹的 `build/`。想还原，直接打开原版，或在网址后加 `?mods=off`。
 
-> 状态：早期。清单格式、命令行和编辑器已测试可用；加载器已写好，还没有在真实 KartSim 上构建验证；我们自己的 mod 正在移入。
+> 状态：早期。清单格式、命令行和编辑器已测试可用；加载器（开发服务器和构建）已在真实 KartSim 客户端上测过，车手、衣服、车辆涂装都在比赛里亲眼看到；KartSim 自己的登录后端我们没测（用的是它的离线回放页）。见 [docs/testing.md](docs/testing.md)。
 
 ## 快速开始
 
-```bash
-node cli/kartmod.mjs link /你的/KartSim路径      # 只读
-node cli/kartmod.mjs enable 某个mod              # 先把 mod 放进 mods/
-(cd /你的/KartSim路径/client && npm install)    # 只需一次
-node loader/build.mjs                            # 生成 ./build/（不要提交）
-```
+完整步骤和不写代码的教程：**[docs/GETTING-STARTED.zh.md](docs/GETTING-STARTED.zh.md)**（English: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)）。
 
-用任意静态服务器打开 `editor/index.html`，可以新建、导入、预览、检查、打包 mod。
+```bash
+node cli/kartmod.mjs link /你的/KartSim路径                 # 只读
+node cli/kartmod.mjs enable claude-lady --allow-code
+node loader/dev.mjs                                        # KartSim 自己的服务先开着；端口 8790
+```
 
 ## 自带的 mod
 
@@ -21,8 +20,9 @@ node loader/build.mjs                            # 生成 ./build/（不要提�
 |---|---|---|
 | `claude-lady` | 车手模型、六个表情、坐姿和冲线抱胸动作 | 是 |
 | `claude-paint` | 三辆车的配色和车身标志 | 是 |
+| `claude-lady-dress`、`claude-lady-racing` | claude-lady 的两套衣服（只有数据，一次只穿一套） | 否 |
 
-哪些在包里、哪些在运行时从你的游戏里读：见 [docs/provenance.md](docs/provenance.md)。洋裙、赛车手服之后加入。
+哪些在包里、哪些在运行时从你的游戏里读：见 [docs/provenance.md](docs/provenance.md)。
 
 ## 自己做一个 mod
 

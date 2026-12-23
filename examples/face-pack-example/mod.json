@@ -1,0 +1,1 @@
+{ "format": 1, "id": "face-pack-example", "name": { "en": "Face pack (example)", "zh": "表情包（示例）" }, "author": "you", "version": "0.1.0", "license": "CC-BY-NC-4.0", "types": ["rider"], "karts": ["*"], "requires": ["claude-lady"], "slot": "faces", "data": ["face-2.png"], "code": null }

@@ -10,12 +10,13 @@ pre{white-space:pre-wrap;background:#8881;padding:8px}.lang{float:right}
 </style>
 <aside>
 <h3>KartSim Mod Editor <small>local only</small></h3>
-<button id="new">New / 新建</button> <label style="display:inline">Import / 导入 <input id="imp" type="file" multiple webkitdirectory style="display:none"></label><button onclick="imp.click()">Folder</button>
+<button id="new">New / 新建</button> <button onclick="add.click()">Add files / 加文件</button><input id="add" type="file" multiple style="display:none"> <label style="display:inline">Import / 导入 <input id="imp" type="file" multiple webkitdirectory style="display:none"></label><button onclick="imp.click()">Folder</button>
 <label style="display:inline"><input id="impz" type="file" accept=".kartmod,.zip" style="display:none"></label><button onclick="impz.click()">.kartmod</button>
 <label>id</label><input id="id"><label>name (en)</label><input id="nen"><label>名称 (zh)</label><input id="nzh">
 <label>author</label><input id="author"><label>version</label><input id="version" value="0.1.0"><label>license</label><input id="license" value="CC-BY-4.0">
 <label>types</label><select id="types" multiple size="5"><option>rider<option>outfit<option>kart-paint<option>motion<option>other</select>
 <label>karts (comma separated, * = any)</label><input id="karts" value="*">
+<label>requires (other mods, comma separated) / 需要哪些 mod</label><input id="requires" placeholder="claude-lady"><label>slot (e.g. faces, outfit) / 槽位</label><input id="slot">
 <label>code entry (leave empty for data-only)</label><input id="code">
 <label><input type="checkbox" id="game" style="width:auto"> built from the user's own game files (paint mods)</label>
 <p><button id="chk">Validate / 检查</button><button id="pack">Pack / 打包 .kartmod</button></p><div id="msg"></div>
@@ -28,10 +29,11 @@ const safe=p=>typeof p==="string"&&p&&!p.startsWith("/")&&!/^[a-zA-Z]:/.test(p)&
 const text=u=>new TextDecoder().decode(u);
 function manifest(){const m={format:1,id:$("id").value,name:{en:$("nen").value,...($("nzh").value?{zh:$("nzh").value}:{})},author:$("author").value,version:$("version").value,license:$("license").value,
  types:[...$("types").selectedOptions].map(o=>o.value),karts:$("karts").value.split(",").map(s=>s.trim()).filter(Boolean),
- data:Object.keys(files).filter(f=>f!=="mod.json"&&f!==$("code").value),code:$("code").value||null};if($("game").checked)m.needsGameFiles=true;return m}
+ data:Object.keys(files).filter(f=>f!=="mod.json"&&f!==$("code").value),code:$("code").value||null};
+ const rq=$("requires").value.split(",").map(s=>s.trim()).filter(Boolean);if(rq.length)m.requires=rq;if($("slot").value.trim())m.slot=$("slot").value.trim();if($("game").checked)m.needsGameFiles=true;return m}
 function load(m){$("id").value=m.id??"";$("nen").value=m.name?.en??"";$("nzh").value=m.name?.zh??"";$("author").value=m.author??"";$("version").value=m.version??"0.1.0";$("license").value=m.license??"";
- [...$("types").options].forEach(o=>o.selected=(m.types??[]).includes(o.value));$("karts").value=(m.karts??["*"]).join(",");$("code").value=m.code??"";$("game").checked=!!m.needsGameFiles}
-function list(){$("files").innerHTML="";for(const f of Object.keys(files).sort()){const d=document.createElement("div");d.textContent=f+" ("+files[f].length+" B)";d.onclick=()=>show(f);$("files").append(d)}}
+ [...$("types").options].forEach(o=>o.selected=(m.types??[]).includes(o.value));$("karts").value=(m.karts??["*"]).join(",");$("code").value=m.code??"";$("requires").value=(m.requires??[]).join(", ");$("slot").value=m.slot??"";$("game").checked=!!m.needsGameFiles}
+function list(){$("files").innerHTML="";for(const f of Object.keys(files).sort()){const d=document.createElement("div");d.textContent=f+" ("+files[f].length+" B) ";d.onclick=()=>show(f);const rn=document.createElement("button");rn.textContent="rename";rn.onclick=e=>{e.stopPropagation();const n=prompt("New name / 新文件名",f);if(n&&n!==f&&safe(n)){files[n]=files[f];delete files[f];list();check()}};const rm=document.createElement("button");rm.textContent="remove";rm.onclick=e=>{e.stopPropagation();delete files[f];list();check()};d.append(rn,rm);$("files").append(d)}}
 function show(f){const u=files[f],p=$("prev");p.innerHTML="";if(/\.(png|jpe?g|webp|gif)$/i.test(f)){const i=new Image();i.src=URL.createObjectURL(new Blob([u]));p.append(i)}
  else if(/\.(json|txt|md|js|ts)$/i.test(f)){const e=document.createElement("pre");e.textContent=text(u).slice(0,20000);p.append(e)}else p.textContent="(binary file, no preview)"}
 function check(){const m=manifest(),e=[],w=[];
@@ -41,8 +43,9 @@ function check(){const m=manifest(),e=[],w=[];
  if(m.code)w.push("This mod RUNS CODE ("+m.code+"). Users are asked before it is used. 这个 mod 会运行代码。");if(!m.license)w.push("no license");
  $("msg").innerHTML=[...e.map(x=>`<div class=err>✗ ${esc(x)}</div>`),...w.map(x=>`<div class=warn>! ${esc(x)}</div>`),e.length?"":"<div class=ok>✓ OK</div>"].join("");return !e.length}
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-$("new").onclick=()=>{files={};load({types:["rider"]});list();$("prev").innerHTML="";$("msg").textContent=""};
+$("new").onclick=()=>{files={};load({types:["rider"],license:"CC-BY-NC-4.0"});list();$("prev").innerHTML="";$("msg").textContent=""};
 $("chk").onclick=check;
+$("add").onchange=async e=>{for(const f of e.target.files){if(!safe(f.name))continue;files[f.name]=new Uint8Array(await f.arrayBuffer())}e.target.value="";list();check()};
 $("imp").onchange=async e=>{files={};for(const f of e.target.files){const rel=f.webkitRelativePath.split("/").slice(1).join("/");if(rel&&!rel.split("/").some(s=>s.startsWith(".")))files[rel]=new Uint8Array(await f.arrayBuffer())}
  if(files["mod.json"])load(JSON.parse(text(files["mod.json"])));list();check();codeNotice()};
 function codeNotice(){const c=$("code").value;if(c)alert("This mod contains code ("+c+") that would run inside the game page. The editor does not run it. Read it before enabling.\n这个 mod 带代码，编辑器不会运行它，启用前请先看过。")}

@@ -4,3 +4,11 @@ Built against a real KartSim client (vite 8) with `hello-code` enabled; page ser
 - `?mods=off`: no hook output, original game.
 - Nothing inside the KartSim folders was changed. `build/` contains KartSim code and stays git-ignored.
 Not yet checked: a mod that actually replaces the rider or paints a kart.
+
+## Update (2026-12-23)
+- Kart paint seen in a race on 白色骑士 (1636) and 等離子 FXT-R (51501); the bass cannon V1 (1449) run was not repeated (no key file at hand).
+- Outfits: `claude-lady-dress` and `claude-lady-racing` load from their own mods; with both enabled the page warns and uses the first; `?outfit=racing` loads the other. The back view hides the outfit, so only the requests and the warning were checked, not a front picture.
+- Face pack (`slot: faces`) compiles and is loaded when enabled; not yet seen in a race.
+- `node loader/dev.mjs`: dev page starts, hooks are injected, mod files are served. Not run against KartSim's login backend.
+- Editor: New, Add files, rename, remove, validate, pack, import .kartmod; round trip checked in a browser.
+- Needs Node 22.2+ (`zlib.crc32`).

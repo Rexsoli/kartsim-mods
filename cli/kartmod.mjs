@@ -74,6 +74,8 @@ function main() {
     s.enabled = s.enabled.filter((x) => x !== arg);
     if (cmd === "enable") {
       if (r.manifest.code && !process.argv.includes("--allow-code")) die("this mod runs code. Read it, then add --allow-code to enable it.");
+      for (const need of r.manifest.requires ?? []) if (!s.enabled.includes(need)) out(`note: ${arg} needs ${need}; enable it too (kartmod enable ${need}).`);
+      if (r.manifest.slot) for (const other of s.enabled) { const o = validate(join(root, "mods", other)).manifest; if (o?.slot === r.manifest.slot) out(`WARNING: ${other} and ${arg} both fill the "${r.manifest.slot}" slot. Only the first one is used by default; the address can pick with ?${r.manifest.slot}=<name>.`); }
       s.enabled.push(arg); if (r.manifest.code) s.codeAllowed = [...new Set([...(s.codeAllowed ?? []), arg])];
     }
     writeFileSync(f, JSON.stringify(s, null, 2) + "\n"); out(cmd + "d " + arg);

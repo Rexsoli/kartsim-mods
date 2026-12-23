@@ -2,21 +2,116 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "KartSim mod manifest (mod.json), format 1",
   "type": "object",
-  "required": ["format", "id", "name", "author", "version", "types"],
+  "required": [
+    "format",
+    "id",
+    "name",
+    "author",
+    "version",
+    "types"
+  ],
   "properties": {
-    "format": { "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,40}$" },
-    "name": { "type": "object", "required": ["en"], "properties": { "en": {"type":"string"}, "zh": {"type":"string"} } },
-    "author": { "type": "string" },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "description": { "type": "object", "properties": { "en": {"type":"string"}, "zh": {"type":"string"} } },
-    "license": { "type": "string" },
-    "types": { "type": "array", "minItems": 1, "items": { "enum": ["rider", "outfit", "kart-paint", "motion", "other"] } },
-    "karts": { "description": "kart ids this mod is made for; omit or [\"*\"] = any", "type": "array", "items": { "type": "string" } },
-    "data": { "description": "files that are only pictures, models or parameters (no code). Paths are relative to the mod folder.", "type": "array", "items": { "type": "string" } },
-    "code": { "description": "ES module run inside the game page. If present the loader asks the user before using the mod.", "type": ["string", "null"] },
-    "options": { "description": "URL switches the mod understands, name -> allowed values", "type": "object", "additionalProperties": { "type": "array", "items": {"type":"string"} } },
-    "needsGameFiles": { "description": "true if the mod is built from the user's own game files by a script (paint mods): the repository never contains those files", "type": "boolean" }
+    "format": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+    },
+    "name": {
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      }
+    },
+    "author": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      }
+    },
+    "license": {
+      "type": "string"
+    },
+    "types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "rider",
+          "outfit",
+          "kart-paint",
+          "motion",
+          "other"
+        ]
+      }
+    },
+    "karts": {
+      "description": "kart ids this mod is made for; omit or [\"*\"] = any",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data": {
+      "description": "files that are only pictures, models or parameters (no code). Paths are relative to the mod folder.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "code": {
+      "description": "ES module run inside the game page. If present the loader asks the user before using the mod.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "options": {
+      "description": "URL switches the mod understands, name -> allowed values",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "needsGameFiles": {
+      "description": "true if the mod is built from the user's own game files by a script (paint mods): the repository never contains those files",
+      "type": "boolean"
+    },
+    "requires": {
+      "description": "ids of mods that must be enabled too",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "slot": {
+      "description": "a place only one mod should fill at a time (e.g. outfit); two enabled mods in one slot produce a warning",
+      "type": "string"
+    }
   },
   "additionalProperties": false
 }

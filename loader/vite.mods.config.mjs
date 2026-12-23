@@ -30,6 +30,7 @@ function plugin() {
       const list = mods.map(({ id, m }, i) => `{ id: ${JSON.stringify(id)}, manifest: ${JSON.stringify(m)}, code: ${m.code ? "mod" + mods.filter(x => x.m.code).findIndex(x => x.id === id) : "null"} }`).join(",");
       return `${imports}
 const mods = [${list}];
+globalThis.__kartmods = mods.map(m => ({ id: m.id, ...m.manifest }));
 const params = new URLSearchParams(location.search);
 const off = params.get("mods") === "off";
 /** a mod's rider hook may return a loaded rider, or undefined to let the next mod / the game's own rider load */
@@ -50,6 +51,15 @@ export const loaded = mods.map(m => m.id);`;
       return null;
     },
     buildEnd() { for (const n of ["rider", "seat", "kart"]) if (!done.has(n)) this.error("hook not reached: " + n); },
+    // dev server: the enabled mods' data is served from the mods folder
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/mods\/([a-z0-9-]+)\/(.+?)(?:\?.*)?$/.exec(req.url ?? ""); const mod = m && mods.find((x) => x.id === m[1]);
+        const rel = m && decodeURIComponent(m[2]); if (!mod || !rel || rel.split("/").includes("..") || !(mod.m.data ?? []).includes(rel)) return next();
+        const f = join(mod.dir, rel); if (!existsSync(f)) return next();
+        res.setHeader("Content-Type", /\.png$/.test(f) ? "image/png" : "application/octet-stream"); res.end(readFileSync(f));
+      });
+    },
     // data files of the enabled mods are served next to the page
     closeBundle() { for (const { id, m } of mods) for (const f of m.data ?? []) { const to = join(root, "build", "mods", id, f); mkdirSync(dirname(to), { recursive: true }); cpSync(join(root, "mods", id, f), to); } },
   };

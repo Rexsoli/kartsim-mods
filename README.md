@@ -2,20 +2,19 @@
 
 **English · [中文](README.zh.md)**
 
-A separate toolkit for making and sharing mods for your own copy of KartSim: riders, outfits, kart paint, motions and emotes. It never edits KartSim. It reads your KartSim sources, builds its own page into `build/`, and you switch mods off by opening the normal game (or adding `?mods=off`).
+A separate toolkit for making and sharing mods for your own copy of KartSim: riders, outfits, kart paint, motions and emotes. It never edits KartSim. It reads your KartSim sources, runs its own page on a separate port (or builds it into `build/`), and you switch mods off by opening the normal game (or adding `?mods=off`).
 
-> Status: early. The manifest, CLI and editor work (tested). The loader is written but not yet built against a real KartSim checkout. Our own mods are being moved in.
+> Status: early. Tested: manifest, CLI, editor, and the loader (dev server and build) against a real KartSim client, with the riders, outfits and kart paint seen in a race. Not yet tested by us: KartSim's own login backend (we used its offline replay page). See [docs/testing.md](docs/testing.md).
 
 ## Quick start
 
-```bash
-node cli/kartmod.mjs link /path/to/your/KartSim      # read only
-node cli/kartmod.mjs enable hello-rider              # (examples/ → copy into mods/ first)
-(cd /path/to/KartSim/client && npm install)          # once
-node loader/build.mjs                                # writes ./build/ (never commit it)
-```
+Full steps, with a no-code tutorial: **[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)** (中文: [docs/GETTING-STARTED.zh.md](docs/GETTING-STARTED.zh.md)).
 
-Open `editor/index.html` (any static server, e.g. `python3 -m http.server`) to create, import, preview, validate and pack mods.
+```bash
+node cli/kartmod.mjs link /path/to/your/KartSim            # read only
+node cli/kartmod.mjs enable claude-lady --allow-code
+node loader/dev.mjs                                        # with KartSim's own services running; opens on :8790
+```
 
 ## Included mods
 
@@ -23,8 +22,9 @@ Open `editor/index.html` (any static server, e.g. `python3 -m http.server`) to c
 |---|---|---|
 | `claude-lady` | rider model, six faces, seated and finish poses (arms folded) | yes |
 | `claude-paint` | recolour of three karts, mark on the body | yes |
+| `claude-lady-dress`, `claude-lady-racing` | outfits for claude-lady (data only; one is worn at a time) | no |
 
-What is and is not inside them: [docs/provenance.md](docs/provenance.md). More (dress, racing suit) are coming.
+What is and is not inside them: [docs/provenance.md](docs/provenance.md).
 
 ## Make a mod
 
