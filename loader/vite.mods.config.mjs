@@ -5,7 +5,7 @@ import { readFileSync, existsSync, readdirSync, cpSync, mkdirSync } from "node:f
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, "..");
-const link = JSON.parse(readFileSync(join(root, ".kartsim-link.json"), "utf8")).kartsim;
+const { client, config } = JSON.parse(readFileSync(join(root, ".kartsim-link.json"), "utf8"));
 const local = existsSync(join(root, "mods.local.json")) ? JSON.parse(readFileSync(join(root, "mods.local.json"), "utf8")) : { enabled: [], codeAllowed: [] };
 const mods = local.enabled.map((id) => ({ id, dir: join(root, "mods", id), m: JSON.parse(readFileSync(join(root, "mods", id, "mod.json"), "utf8")) }))
   .filter(({ id, m }) => !m.code || local.codeAllowed?.includes(id));   // code mods only with explicit consent
@@ -44,6 +44,6 @@ export const loaded = mods.map(m => m.id);`;
     closeBundle() { for (const { id, m } of mods) for (const f of m.data ?? []) { const to = join(root, "build", "mods", id, f); mkdirSync(dirname(to), { recursive: true }); cpSync(join(root, "mods", id, f), to); } },
   };
 }
-const { default: base } = await import(pathToFileURL(join(link, "client", "vite.config.ts")).href);
+const { default: base } = await import(pathToFileURL(join(client, config)).href);
 const merged = typeof base === "function" ? base({ command: "build", mode: "production" }) : base;
-export default { ...merged, root: join(link, "client"), plugins: [...(merged.plugins ?? []), plugin()], build: { ...(merged.build ?? {}), outDir: join(root, "build"), emptyOutDir: true } };
+export default { ...merged, plugins: [...(merged.plugins ?? []), plugin()], build: { ...(merged.build ?? {}), outDir: join(root, "build"), emptyOutDir: true } };

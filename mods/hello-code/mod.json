@@ -1,0 +1,1 @@
+{ "format": 1, "id": "hello-code", "name": { "en": "Hello code (test)" }, "author": "KartSim Mods", "version": "0.1.0", "license": "CC0-1.0", "types": ["other"], "data": [], "code": "mod.js" }

@@ -1,5 +1,5 @@
 # License proposal (not final, waiting for the owner)
 
-- Code (cli, loader, editor): **MIT** — simple, lets anyone build on it.
-- Our mods and art we draw: **CC BY 4.0**, except anything containing third-party trademarks (see the trademark note), which is left out of the public repository.
-- KartSim itself has no license file at its root; nothing of it is redistributed here.
+- Code (cli, loader, editor): **MIT**.
+- Our mods and the art we draw: **CC BY-NC 4.0** (non-commercial). Pictures that contain third-party logos stay non-commercial fan work, see the disclaimer in the README.
+- KartSim itself has no license file at its root; nothing of it is redistributed here. Built pages (`build/`) contain KartSim code and are git-ignored.

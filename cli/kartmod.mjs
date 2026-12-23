@@ -79,8 +79,10 @@ function main() {
     writeFileSync(f, JSON.stringify(s, null, 2) + "\n"); out(cmd + "d " + arg);
   } else if (cmd === "link") {
     if (!arg) die("usage: kartmod link <path to your KartSim folder>");
-    const k = resolve(arg); if (!existsSync(join(k, "client"))) die("no client/ folder in " + k);
-    writeFileSync(join(root, ".kartsim-link.json"), JSON.stringify({ kartsim: k }, null, 2) + "\n");
-    out("linked " + k + " (read only: nothing in it is changed). Next: node loader/build.mjs");
+    const k = resolve(arg), client = existsSync(join(k, "client", "vite.config.ts")) ? join(k, "client") : existsSync(join(k, "vite.config.ts")) ? k : die("no client/vite.config.ts in " + k);
+    const ci = process.argv.indexOf("--config"), config = ci > 0 ? process.argv[ci + 1] : "vite.config.ts";
+    if (!existsSync(join(client, config))) die("no " + config + " in " + client);
+    writeFileSync(join(root, ".kartsim-link.json"), JSON.stringify({ client, config }, null, 2) + "\n");
+    out("linked " + client + " (read only: nothing in it is changed). Next: node loader/build.mjs");
   } else out("kartmod new|validate|pack|unpack|enable|disable|link");
 }
