@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>KartSim Mod Editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:14px system-ui;margin:0;display:grid;grid-template-columns:340px 1fr;height:100vh}
+aside{padding:14px;overflow:auto;border-right:1px solid #8884}main{padding:14px;overflow:auto}
+label{display:block;margin:8px 0 2px;font-size:12px;opacity:.7}input,select,textarea{width:100%;box-sizing:border-box;padding:5px;font:inherit}
+button{padding:6px 10px;margin:3px 3px 3px 0}.err{color:#c33}.warn{color:#b70}.ok{color:#2a2}
+#files div{padding:2px 0;cursor:pointer;word-break:break-all}#files div:hover{background:#8882}img{max-width:100%;image-rendering:auto;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px}
+pre{white-space:pre-wrap;background:#8881;padding:8px}.lang{float:right}
+</style>
+<aside>
+<h3>KartSim Mod Editor <small>local only</small></h3>
+<button id="new">New / 新建</button> <label style="display:inline">Import / 导入 <input id="imp" type="file" multiple webkitdirectory style="display:none"></label><button onclick="imp.click()">Folder</button>
+<label style="display:inline"><input id="impz" type="file" accept=".kartmod,.zip" style="display:none"></label><button onclick="impz.click()">.kartmod</button>
+<label>id</label><input id="id"><label>name (en)</label><input id="nen"><label>名称 (zh)</label><input id="nzh">
+<label>author</label><input id="author"><label>version</label><input id="version" value="0.1.0"><label>license</label><input id="license" value="CC-BY-4.0">
+<label>types</label><select id="types" multiple size="5"><option>rider<option>outfit<option>kart-paint<option>motion<option>other</select>
+<label>karts (comma separated, * = any)</label><input id="karts" value="*">
+<label>code entry (leave empty for data-only)</label><input id="code">
+<label><input type="checkbox" id="game" style="width:auto"> built from the user's own game files (paint mods)</label>
+<p><button id="chk">Validate / 检查</button><button id="pack">Pack / 打包 .kartmod</button></p><div id="msg"></div>
+</aside>
+<main><h3>Files / 文件 <small>(click to preview; in the manifest "data" list)</small></h3><div id="files"></div><div id="prev"></div></main>
+<script>
+// All files stay in this page's memory. Nothing is sent anywhere; mod code is never executed by the editor.
+const $=s=>document.getElementById(s);let files={};            // path -> Uint8Array
+const safe=p=>typeof p==="string"&&p&&!p.startsWith("/")&&!/^[a-zA-Z]:/.test(p)&&!p.includes("\\")&&!p.includes("\0")&&!p.split("/").some(s=>s===".."||s===""||s===".");
+const text=u=>new TextDecoder().decode(u);
+function manifest(){const m={format:1,id:$("id").value,name:{en:$("nen").value,...($("nzh").value?{zh:$("nzh").value}:{})},author:$("author").value,version:$("version").value,license:$("license").value,
+ types:[...$("types").selectedOptions].map(o=>o.value),karts:$("karts").value.split(",").map(s=>s.trim()).filter(Boolean),
+ data:Object.keys(files).filter(f=>f!=="mod.json"&&f!==$("code").value),code:$("code").value||null};if($("game").checked)m.needsGameFiles=true;return m}
+function load(m){$("id").value=m.id??"";$("nen").value=m.name?.en??"";$("nzh").value=m.name?.zh??"";$("author").value=m.author??"";$("version").value=m.version??"0.1.0";$("license").value=m.license??"";
+ [...$("types").options].forEach(o=>o.selected=(m.types??[]).includes(o.value));$("karts").value=(m.karts??["*"]).join(",");$("code").value=m.code??"";$("game").checked=!!m.needsGameFiles}
+function list(){$("files").innerHTML="";for(const f of Object.keys(files).sort()){const d=document.createElement("div");d.textContent=f+" ("+files[f].length+" B)";d.onclick=()=>show(f);$("files").append(d)}}
+function show(f){const u=files[f],p=$("prev");p.innerHTML="";if(/\.(png|jpe?g|webp|gif)$/i.test(f)){const i=new Image();i.src=URL.createObjectURL(new Blob([u]));p.append(i)}
+ else if(/\.(json|txt|md|js|ts)$/i.test(f)){const e=document.createElement("pre");e.textContent=text(u).slice(0,20000);p.append(e)}else p.textContent="(binary file, no preview)"}
+function check(){const m=manifest(),e=[],w=[];
+ if(!/^[a-z0-9][a-z0-9-]{1,40}$/.test(m.id))e.push("id: lowercase letters, digits, dashes");if(!m.name.en)e.push("name (en) required");if(!m.author)e.push("author required");
+ if(!/^\d+\.\d+\.\d+$/.test(m.version))e.push("version like 1.0.0");if(!m.types.length)e.push("choose at least one type");
+ for(const p of Object.keys(files))if(!safe(p))e.push("unsafe path: "+p);if(m.code&&!files[m.code])e.push("code file missing: "+m.code);
+ if(m.code)w.push("This mod RUNS CODE ("+m.code+"). Users are asked before it is used. 这个 mod 会运行代码。");if(!m.license)w.push("no license");
+ $("msg").innerHTML=[...e.map(x=>`<div class=err>✗ ${esc(x)}</div>`),...w.map(x=>`<div class=warn>! ${esc(x)}</div>`),e.length?"":"<div class=ok>✓ OK</div>"].join("");return !e.length}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+$("new").onclick=()=>{files={};load({types:["rider"]});list();$("prev").innerHTML="";$("msg").textContent=""};
+$("chk").onclick=check;
+$("imp").onchange=async e=>{files={};for(const f of e.target.files){const rel=f.webkitRelativePath.split("/").slice(1).join("/");if(rel&&!rel.split("/").some(s=>s.startsWith(".")))files[rel]=new Uint8Array(await f.arrayBuffer())}
+ if(files["mod.json"])load(JSON.parse(text(files["mod.json"])));list();check();codeNotice()};
+function codeNotice(){const c=$("code").value;if(c)alert("This mod contains code ("+c+") that would run inside the game page. The editor does not run it. Read it before enabling.\n这个 mod 带代码，编辑器不会运行它，启用前请先看过。")}
+// zip helpers (deflate-raw via the browser's streams)
+async function inflate(u){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+async function deflate(u){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=~0;for(const b of u)c=crcT[(c^b)&255]^(c>>>8);return ~c>>>0};
+$("impz").onchange=async e=>{const b=new Uint8Array(await e.target.files[0].arrayBuffer()),v=new DataView(b.buffer);files={};
+ let end=b.length-22;while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--;if(end<0)return alert("not a zip");
+ const n=v.getUint16(end+10,true);let p=v.getUint32(end+16,true),total=0;
+ for(let i=0;i<n;i++){const method=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+  const name=text(b.subarray(p+46,p+46+nl));p+=46+nl+el+cl;if(name.endsWith("/"))continue;
+  if(!safe(name))return alert("Refused: path outside the mod folder: "+name);if((total+=us)>256e6)return alert("archive too large");
+  const s=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),d=b.subarray(s,s+cs);files[name]=method?await inflate(d):d}
+ if(files["mod.json"])load(JSON.parse(text(files["mod.json"])));list();check();codeNotice()};
+$("pack").onclick=async()=>{if(!check())return;const m=manifest();files["mod.json"]=new TextEncoder().encode(JSON.stringify(m,null,2)+"\n");
+ const parts=[],cen=[];let off=0;const le=(n,len)=>{const a=new Uint8Array(len);new DataView(a.buffer).setUint32(0,n,true);return a};
+ for(const [name,raw] of Object.entries(files)){const nb=new TextEncoder().encode(name),c=await deflate(raw),k=crc(raw);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,8,true);h.setUint32(14,k,true);h.setUint32(18,c.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,nb.length,true);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(10,8,true);e.setUint32(16,k,true);e.setUint32(20,c.length,true);e.setUint32(24,raw.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+  parts.push(new Uint8Array(h.buffer),nb,c);cen.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+c.length}
+ const cd=new Blob(cen),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,cen.length/2,true);end.setUint16(10,cen.length/2,true);end.setUint32(12,cd.size,true);end.setUint32(16,off,true);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([...parts,cd,new Uint8Array(end.buffer)]));a.download=`${m.id}-${m.version}.kartmod`;a.click()};
+$("new").click();
+</script></html>

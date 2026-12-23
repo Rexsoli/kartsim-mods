@@ -1,0 +1,1 @@
+{ "format": 1, "id": "hello-rider", "name": { "en": "Hello rider (example)", "zh": "示例车手" }, "author": "KartSim Mods", "version": "0.1.0", "license": "CC0-1.0", "types": ["rider"], "karts": ["*"], "data": ["readme.txt"], "code": null }

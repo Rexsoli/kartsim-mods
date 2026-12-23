@@ -1,0 +1,17 @@
+# built pages contain KartSim code: never commit
+dist/
+build/
+*.build/
+.kartsim-link.json
+node_modules/
+# local mod switches and packed output
+mods.local.json
+out/
+*.kartmod
+# game assets and private data must never be uploaded
+*.rho
+*.1s
+*.ksv
+*.pt
+*.log
+.DS_Store
