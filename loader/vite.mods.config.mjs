@@ -17,7 +17,12 @@ const SEAT = "/client/src/vehicle/race-character-loading.ts", SEAT_FIND = "ordin
 function plugin() {
   const done = new Set();
   return { name: "kartmods", enforce: "pre",
-    resolveId(id) { return id === "virtual:kartmods" ? "\0kartmods" : null; },
+    async resolveId(id, importer, opts) {
+      if (id === "virtual:kartmods") return "\0kartmods";
+      // mod code may import packages the game uses (e.g. three): look them up in the game's own node_modules
+      if (importer && importer.startsWith(join(root, "mods") + "/") && /^[@a-z]/.test(id) && !id.startsWith("virtual:")) return this.resolve(id, join(client, "package.json"), { ...opts, skipSelf: true });
+      return null;
+    },
     load(id) {
       if (id !== "\0kartmods") return null;
       const imports = mods.filter(({ m }) => m.code).map(({ id, m }, i) => `import mod${i} from ${JSON.stringify(join(root, "mods", id, m.code))};`).join("\n");
@@ -46,4 +51,4 @@ export const loaded = mods.map(m => m.id);`;
 }
 const { default: base } = await import(pathToFileURL(join(client, config)).href);
 const merged = typeof base === "function" ? base({ command: "build", mode: "production" }) : base;
-export default { ...merged, plugins: [...(merged.plugins ?? []), plugin()], build: { ...(merged.build ?? {}), outDir: join(root, "build"), emptyOutDir: true } };
+export default { ...merged, plugins: [...(merged.plugins ?? []), plugin()], resolve: { ...(merged.resolve ?? {}), dedupe: [...(merged.resolve?.dedupe ?? []), "three"] }, build: { ...(merged.build ?? {}), outDir: join(root, "build"), emptyOutDir: true } };
