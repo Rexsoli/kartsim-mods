@@ -2,6 +2,8 @@
 
 **English · [中文](README.zh.md)**
 
+**You need your own KartSim source checkout set up and running; Docker images and hosted websites are not supported yet.**
+
 A separate toolkit for making and sharing mods for your own copy of KartSim: riders, outfits, kart paint, motions and emotes. It never edits KartSim. It reads your KartSim sources, runs its own page on a separate port (or builds it into `build/`), and you switch mods off by opening the normal game (or adding `?mods=off`).
 
 > Status: early. Tested: manifest, CLI, editor, and the loader (dev server and build) against a real KartSim client, with the riders, outfits and kart paint seen in a race. Not yet tested by us: KartSim's own login backend (we used its offline replay page). See [docs/testing.md](docs/testing.md).
