@@ -2,7 +2,7 @@
 import { BackSide, BufferAttribute, BufferGeometry, Color, FrontSide, Group, Matrix4, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from "three";
 import type { RiderData } from "./format.ts";
 import { inverse, times, turnVector } from "./matrix.ts";
-import { sit, type Posture } from "./posture.ts";
+import { embrace, sit, type Posture } from "./posture.ts";
 const SKIN = /* glsl */`
   uniform vec4 uBones[BONES * 3];
   attribute vec4 aBone; attribute vec4 aWeight;
@@ -102,7 +102,7 @@ export class RiderLook {
   face(index: number): void { const t = this.textures.faces.get(index) ?? this.textures.faces.get(0); if (t) this.material.uniforms.uFace!.value = t; }
   /** pose: the game's 24 matrices relative to their parents. extra: turns of the added bones (3x3, row by row, in the model's axes) */
   pose(pose: Pose, extra?: Float64Array): void {
-    const G = this.globals, n = this.base.length; for (let i = 0; i < n; i++) { const b = this.base[i]!; if (i === 0) G.set(pose[0] as number[], 0); else if (b.enabled) times(G as any, i * 12, G, b.parentIndex * 12, pose[i]!, 0); else G.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], i * 12); } if (this.posture) sit(G, this.inverses, this.rest, this.posture);
+    const G = this.globals, n = this.base.length; for (let i = 0; i < n; i++) { const b = this.base[i]!; if (i === 0) G.set(pose[0] as number[], 0); else if (b.enabled) times(G as any, i * 12, G, b.parentIndex * 12, pose[i]!, 0); else G.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], i * 12); } if (this.posture) { sit(G, this.inverses, this.rest, this.posture); embrace(G, this.inverses, this.rest, this.cross); }
     const D = this.scratch; this.data.bones.forEach((b, k) => { const i = n + k; // the added bones stand upright in the model's rest position; their parent's movement since then is D
       if (b.parent < n) times(D, 0, G, b.parent * 12, this.inverses, b.parent * 12); else times(D, 0, G, b.parent * 12, this.inverses, b.parent * 12); const R = extra, o = k * 9, [x, y, z] = b.head;
       const L = R ? [R[o]!, R[o + 1]!, R[o + 2]!, x, R[o + 3]!, R[o + 4]!, R[o + 5]!, y, R[o + 6]!, R[o + 7]!, R[o + 8]!, z] : [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z]; times(G as any, i * 12, D, 0, L, 0); });
@@ -113,7 +113,7 @@ export class RiderLook {
   /** the movement of joint i since the rest position: 3x4, row by row */
   since(i: number, out: Float64Array): void { times(out, 0, this.globals, i * 12, this.inverses, i * 12); }
   /** how she sits; null = exactly as the game moves her */
-  posture: Posture | null = null; private readonly rest: Float64Array;
+  /** 0..1: how far the arms are folded over the chest */ cross = 0; posture: Posture | null = null; private readonly rest: Float64Array;
   private scratch = new Float64Array(12);
   view(width: number, height: number): void { this.lineMaterial.uniforms.uView!.value.set(width, height); }
   dispose(): void { this.object.removeFromParent(); this.mesh.geometry.dispose(); this.brows.geometry.dispose(); this.material.dispose(); this.browMaterial.dispose(); this.lineMaterial.dispose(); this.textures.atlas.dispose(); this.textures.strand.dispose(); this.textures.white.dispose(); for (const t of this.textures.faces.values()) t.dispose(); }

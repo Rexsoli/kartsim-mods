@@ -35,3 +35,30 @@ function arm(G: Float64Array, a: number, b: number, c: number): void {
   const x = (upper * upper - lower * lower + d * d) / (2 * d), h = Math.sqrt(Math.max(0, upper * upper - x * x)), out = sub(E0, S), side = unit(mad(out, u, -dot(out, u))), E = mad(mad(S, u, x), side, h);
   aim(G, a, unit(sub(E0, S0)), unit(sub(E, S)), S); aim(G, b, unit(sub(H0, E0)), unit(sub(H, E)), E); G.set(old.subarray(c * 12, c * 12 + 12), c * 12); for (let r = 0; r < 3; r++) G[c * 12 + r * 4 + 3] = H[r]!;
 }
+/** Arms crossed over the chest (the finish of a race). w: 0..1 how far the arms have gone from where the game puts them. Forearms across each other in front of the chest (the left one over the right), low (below the chin and the mouth), elbows forward and down; the arms are short, so the hands reach about to the middle of the chest only; done after sit() */
+const FOLD = [{ shoulder: 7, elbow: 8, hand: 9, at: [-.10, -.175, .575], pole: [.6, -.8, -1.1] }, { shoulder: 12, elbow: 13, hand: 14, at: [.10, -.125, .545], pole: [-.6, -.8, -1.1] }] as const;
+const R = new Float64Array(12), before = new Float64Array(24 * 12);
+const mix = (a: number[], b: number[], k: number): number[] => [a[0]! + (b[0]! - a[0]!) * k, a[1]! + (b[1]! - a[1]!) * k, a[2]! + (b[2]! - a[2]!) * k];
+/** joint i turned (about p) so that direction a becomes direction b, from its present matrix, and its position set to p */
+function turn(G: Float64Array, i: number, a: number[], b: number[], p: number[], length = 1, thin = 1, axis?: number[]): void {
+  const x = a[1]! * b[2]! - a[2]! * b[1]!, y = a[2]! * b[0]! - a[0]! * b[2]!, z = a[0]! * b[1]! - a[1]! * b[0]!, c = dot(a, b), k = 1 / (1 + Math.max(c, -.999));
+  T.set([c + x * x * k, x * y * k - z, x * z * k + y, 0, x * y * k + z, c + y * y * k, y * z * k - x, 0, x * z * k - y, y * z * k + x, c + z * z * k, 0]); times(D, 0, T, 0, before, i * 12); G.set(D, i * 12); if (axis && (length !== 1 || thin !== 1)) { const q = axis, S = [0, 1, 2].map(r => [0, 1, 2].map(c => thin * (r === c ? 1 : 0) + (length - thin) * q[r]! * q[c]!)); for (let r = 0; r < 3; r++) { const x = G[i * 12 + r * 4]!, y = G[i * 12 + r * 4 + 1]!, z = G[i * 12 + r * 4 + 2]!; for (let c = 0; c < 3; c++) G[i * 12 + r * 4 + c] = x * S[0]![c]! + y * S[1]![c]! + z * S[2]![c]!; } } for (let r = 0; r < 3; r++) G[i * 12 + r * 4 + 3] = p[r]!;
+}
+/** her arms are short and the head is big: while folded they are drawn this much longer (share), so that the forearms can lie across each other */
+const LONGER = .42;
+/** direction (model axes, length 1) from joint a to joint b at rest, in the local axes of joint a */
+const along = (rest: Float64Array, inverses: Float64Array, a: number, b: number): number[] => { const d = unit(sub(place(rest, b), place(rest, a))), m = inverses; return unit([m[a * 12]! * d[0]! + m[a * 12 + 1]! * d[1]! + m[a * 12 + 2]! * d[2]!, m[a * 12 + 4]! * d[0]! + m[a * 12 + 5]! * d[1]! + m[a * 12 + 6]! * d[2]!, m[a * 12 + 8]! * d[0]! + m[a * 12 + 9]! * d[1]! + m[a * 12 + 10]! * d[2]!]); };
+/** the sleeve is drawn a little slimmer than the game's while folded: a tube that gets thinner towards the wrist */
+const SLIM_UPPER = .86, SLIM_LOWER = .7;
+export function embrace(G: Float64Array, inverses: Float64Array, rest: Float64Array, w: number): void {
+  if (w <= 0) return; before.set(G.subarray(0, 24 * 12)); times(R, 0, G, 3 * 12, inverses, 3 * 12);
+  const point = (p: readonly number[]): number[] => [R[0]! * p[0]! + R[1]! * p[1]! + R[2]! * p[2]! + R[3]!, R[4]! * p[0]! + R[5]! * p[1]! + R[6]! * p[2]! + R[7]!, R[8]! * p[0]! + R[9]! * p[1]! + R[10]! * p[2]! + R[11]!];
+  const vec = (p: readonly number[]): number[] => [R[0]! * p[0]! + R[1]! * p[1]! + R[2]! * p[2]!, R[4]! * p[0]! + R[5]! * p[1]! + R[6]! * p[2]!, R[8]! * p[0]! + R[9]! * p[1]! + R[10]! * p[2]!];
+  const k = w * w * (3 - 2 * w), grow = 1 + LONGER * k;
+  for (const a of FOLD) {
+    const S = place(before, a.shoulder), E0 = place(before, a.elbow), H0 = place(before, a.hand), upper = Math.hypot(...sub(E0, S)) * grow, lower = Math.hypot(...sub(H0, E0)) * grow;
+    const u0 = unit(sub(H0, S)), side0 = unit(mad(sub(E0, S), u0, -dot(sub(E0, S), u0))), H = mix(H0, point(a.at), k), way = sub(H, S), u = unit(way), d = Math.min(Math.hypot(...way), (upper + lower) * .995);
+    const want = unit(vec(a.pole)), side1 = unit(mad(want, u, -dot(want, u))), side = unit(mix(side0, side1, k)), x = (upper * upper - lower * lower + d * d) / (2 * d), h = Math.sqrt(Math.max(0, upper * upper - x * x)), E = mad(mad(S, u, x), side, h), Hp = mad(S, u, d);
+    turn(G, a.shoulder, unit(sub(E0, S)), unit(sub(E, S)), S, grow, 1 + (SLIM_UPPER - 1) * k, along(rest, inverses, a.shoulder, a.elbow)); turn(G, a.elbow, unit(sub(H0, E0)), unit(sub(Hp, E)), E, grow, 1 + (SLIM_LOWER - 1) * k, along(rest, inverses, a.elbow, a.hand)); turn(G, a.hand, unit(sub(H0, E0)), unit(sub(Hp, E)), Hp);
+  }
+}

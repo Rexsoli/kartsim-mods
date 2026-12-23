@@ -6,7 +6,7 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, Texture } from "three";
 import { decode } from "./claude/format.ts";
 import { RiderLook } from "./claude/look.ts";
-import { BIKE, POSTURE } from "./claude/posture.ts";
+import { BIKE, POSTURE, type Posture } from "./claude/posture.ts";
 import { Strands } from "./claude/chains.ts";
 import { Floor } from "./claude/floor.ts";
 import { outside } from "./claude/head-ruler.ts";
@@ -49,14 +49,17 @@ export async function skinnedRider(load: Load, args: any[]): Promise<any | undef
 }
 
 /** Motorcycles: she lies forward over the tank there and sits upright in every other kart. 1449 = 低音炮 V1 */
-const MOTORCYCLES = new Set([1449]), looks = new WeakMap<object, RiderLook>();
+const MOTORCYCLES = new Set([1449]), looks = new WeakMap<object, RiderLook>(), seated = new WeakMap<object, Posture>();
 /** Told by the race loader (hook in game/vite.skin.config.ts) which kart this rider has been put on, before the first frame. A new race loads a new rider, so changing the kart changes the posture too. */
-export function onKart(rider: { scene: object }, kart: number): void { const look = looks.get(rider.scene); if (look) look.posture = MOTORCYCLES.has(Number(kart)) ? BIKE : POSTURE; }
+export function onKart(rider: { scene: object }, kart: number): void { const look = looks.get(rider.scene); if (look) { const p = MOTORCYCLES.has(Number(kart)) ? BIKE : POSTURE; look.posture = p; seated.set(rider.scene, p); } }
 
 /** The game asks for the surprised face through every boost, and boosting fills most of a race. She keeps her everyday face then and blinks as on the straight; the surprised one is left for hitting something and for landing. */
 const BOOSTING = 14, SURPRISED = 2, EVERYDAY = 0, HALF = 9, CLOSED = 10;
 /** The end of a race: with a new record she laughs first and is proud of it then, without one she is sad. The kart often rolls into something right after the line and the game breaks the cheer off; her face stays with the result all the same. */
 const RECORD = 11, PROUD = 1, SAD = 3, LAUGH = 2600, RESULT = 5240, results = new WeakMap<object, { face: number; since: number }>();
+/** the result is in (she has laughed or is sad): from then on her arms are folded over the chest, low, and her head is lifted to the front so that the face shows. Eased in and out (ms) */
+const FOLD_IN = 700, FOLD_OUT = 500, LIFT_HEAD = 12, LIFT_CHEST = 16, UP = .11, UP_BIKE = .14, LEAN = .02, BREATH = 1.1;
+const ended = (controller: any): boolean => results.has(controller);
 function faceOf(controller: any, time: number): number {
   const face = controller.face(); let end = results.get(controller); if (end && (time < end.since || (time - end.since > RESULT && face !== end.face))) { results.delete(controller); end = undefined; }
   if (!end && (face === RECORD || face === SAD)) results.set(controller, end = { face, since: time }); if (end) return end.face === SAD ? SAD : time - end.since < LAUGH ? RECORD : PROUD;
@@ -65,16 +68,18 @@ function faceOf(controller: any, time: number): number {
 }
 
 async function dress(ops: any, model: any, body: any, faces: any, controller: any, environment: any, stageBinding: any, options: any): Promise<any> {
-  let pose: any[] | undefined; const bones = model.root.value.children[0].value.geometry.value.bones;
-  const seat = Object.create(controller); seat.update = (time: number, context: unknown) => { const p = controller.update(time, context); const first = [...p[0]]; first[11] += RAISE; pose = p.map((m: any, i: number) => i ? m : first); return pose; }; seat.face = () => controller.face(); seat.reset = () => controller.reset();
+  const lift = { up: 0, side: 0 }; let pose: any[] | undefined; const bones = model.root.value.children[0].value.geometry.value.bones;
+  const seat = Object.create(controller); seat.update = (time: number, context: unknown) => { const p = controller.update(time, context); const first = [...p[0]]; first[11] += RAISE + lift.up; first[3] += lift.side; pose = p.map((m: any, i: number) => i ? m : first); return pose; }; seat.face = () => controller.face(); seat.reset = () => controller.reset();
   const [data, strand, ...pictures] = await Promise.all([bytes("rider.bin").then(decode), picture("strand.png", true), ...[0, 1, 2, 3, 9, 10, 11].map(async i => [i, await picture(`face-${i}.png`)] as const)]);
   const scene = await ops.createScene(model, body, faces, seat, environment, stageBinding, { ...options, primaryColor: 0, highColor: 0, highTextureBytes: undefined, outlineBatch: undefined });
   const look = new RiderLook(data, bones, { atlas: white(), faces: new Map(pictures as any), strand, white: white() }), strands = new Strands(data, bones.length), floor = new Floor(look.object), stub = scene.rootMaterialBindings[0].mesh, light = stub.material.uniforms, mine = look.material.uniforms as any;
   scene.object.traverse((o: any) => { o.geometry?.setDrawRange?.(0, 0); }); scene.getDecorationOwner().add(look.object); look.mesh.renderOrder = stub.renderOrder; look.lines.renderOrder = stub.renderOrder; look.brows.visible = false;  /* the hair may cover the brows (Yixuan, 2026-12-22, 20:37) */ mine.uToon.value = 1;
-  looks.set(scene, look); look.posture = POSTURE; const update = scene.update, dispose = scene.dispose, reset = scene.reset, head = [0, 0, 0], chest = [0, 0, 0];
+  looks.set(scene, look); look.posture = POSTURE; seated.set(scene, POSTURE); let fold = 0, was = NaN; const update = scene.update, dispose = scene.dispose, reset = scene.reset, head = [0, 0, 0], chest = [0, 0, 0];
+  /** the folding follows the result, and the posture gives way a little: head up, chest straighter (more on the motorcycle) */
+  const follow = (time: number): void => { const dt = Number.isNaN(was) || time < was ? 0 : time - was; was = time; const goal = ended(controller) ? 1 : 0; fold = goal > fold ? Math.min(goal, fold + dt / FOLD_IN) : Math.max(goal, fold - dt / FOLD_OUT); look.cross = fold; const k0 = fold * fold * (3 - 2 * fold), bike = seated.get(scene) === BIKE; lift.up = (bike ? UP_BIKE : UP) * k0; lift.side = LEAN * k0; const p = seated.get(scene) ?? look.posture; if (p) { const k = fold * fold * (3 - 2 * fold); look.posture = fold > 0 ? { ...p, chest: { ...p.chest, rest: p.chest.rest - LIFT_CHEST * k * (p.waist ? 1 : .3) + BREATH * k * Math.sin(time / 1600 * Math.PI) }, head: { ...p.head, rest: p.head.rest - LIFT_HEAD * k } } : p; } };
   scene.update = (time: number, camera: any, width: number, height: number, context: unknown, lod: any) => {
     update(time, camera, width, height, context, { ...lod, outlines: false }); if (!pose) return; mine.toonEnv.value = light.toonEnv.value ?? look.textures.white; mine.clientWorld.value.copy(light.clientWorld.value); mine.normalUvOffset.value.copy(light.normalUvOffset.value); if (lod?.animate === false) return;
-    look.pose(pose); look.turnOf(5, head); look.turnOf(3, chest); look.object.updateWorldMatrix(true, false); strands.step(time, look.object.matrixWorld, head, chest); floor.refresh(); strands.settle(look, floor); look.pose(pose, strands.turns); look.face(faceOf(controller, time)); look.view(width, height);
+    follow(time); look.pose(pose); look.turnOf(5, head); look.turnOf(3, chest); look.object.updateWorldMatrix(true, false); strands.step(time, look.object.matrixWorld, head, chest); floor.refresh(); strands.settle(look, floor); look.pose(pose, strands.turns); look.face(faceOf(controller, time)); look.view(width, height);
   };
   scene.reset = () => { strands.reset(); return reset(); }; scene.dispose = () => { look.dispose(); return dispose(); }; (globalThis as any).__look = { look, strands, floor, scene, stub, controller, outside }; return scene;
 }

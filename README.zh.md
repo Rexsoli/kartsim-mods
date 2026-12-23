@@ -15,6 +15,15 @@ node loader/build.mjs                            # 生成 ./build/（不要提�
 
 用任意静态服务器打开 `editor/index.html`，可以新建、导入、预览、检查、打包 mod。
 
+## 自带的 mod
+
+| mod | 内容 | 带代码 |
+|---|---|---|
+| `claude-lady` | 车手模型、六个表情、坐姿和冲线抱胸动作 | 是 |
+| `claude-paint` | 三辆车的配色和车身标志 | 是 |
+
+哪些在包里、哪些在运行时从你的游戏里读：见 [docs/provenance.md](docs/provenance.md)。洋裙、赛车手服之后加入。
+
 ## 自己做一个 mod
 
 1. `node cli/kartmod.mjs new my-mod`，或用编辑器。

@@ -12,6 +12,7 @@ const mods = local.enabled.map((id) => ({ id, dir: join(root, "mods", id), m: JS
 
 // hook points in the client sources: each must be found exactly once, or the build stops
 const RIDER = "/client/src/vehicle/load-character-asset.ts", RIDER_FIND = 'if (!ops) throw new Error("Character asset dependencies are required.");';
+const KART = "/client/src/vehicle/load-vehicle-asset.ts", KART_FIND = "    return {\n      kartItem, imported: runtime.imported, visual: runtime.visual,";
 const SEAT = "/client/src/vehicle/race-character-loading.ts", SEAT_FIND = "ordinary.scene.object.visible = !kartItem.hideChar;";
 
 function plugin() {
@@ -34,17 +35,21 @@ const off = params.get("mods") === "off";
 /** a mod's rider hook may return a loaded rider, or undefined to let the next mod / the game's own rider load */
 export async function skinnedRider(load, args) { if (off) return undefined; for (const m of mods) { const r = await m.code?.rider?.({ args, load, params, assetUrl: p => new URL("mods/" + m.id + "/" + p, document.baseURI).href }); if (r) return r; } return undefined; }
 export function onKart(ordinary, kartId) { if (off) return; for (const m of mods) m.code?.onKart?.({ ordinary, kartId, params }); }
+/** a mod's kart hook paints the kart's picture once the kart is assembled, before its first frame */
+export async function dressedKart(imported, kartItem) { if (off) return; for (const m of mods) await m.code?.kart?.({ imported, kartItem, params }); }
 export const loaded = mods.map(m => m.id);`;
     },
     transform(code, id) {
       const p = id.split("?")[0].replace(/\\/g, "/");
       if (p.endsWith(RIDER)) { if (code.split(RIDER_FIND).length !== 2) this.error("rider hook: place not found once (KartSim changed?)"); done.add("rider");
         return { code: `import { skinnedRider } from "virtual:kartmods";\n` + code.replace(RIDER_FIND, `${RIDER_FIND}\n  const dressed = await skinnedRider(loadCharacterAsset, [owner, path, item, motionSource, animationType, includeF54, environment, stageBinding, linkMode, profile, outlineBatch, award, ops]);\n  if (dressed) return dressed;`), map: null }; }
+      if (p.endsWith(KART)) { if (code.split(KART_FIND).length !== 2) this.error("kart hook: place not found once (KartSim changed?)"); done.add("kart");
+        return { code: `import { dressedKart } from "virtual:kartmods";\n` + code.replace(KART_FIND, `    await dressedKart(runtime.imported, kartItem);\n` + KART_FIND), map: null }; }
       if (p.endsWith(SEAT)) { if (code.split(SEAT_FIND).length !== 2) this.error("seat hook: place not found once (KartSim changed?)"); done.add("seat");
         return { code: `import { onKart } from "virtual:kartmods";\n` + code.replace(SEAT_FIND, `${SEAT_FIND} onKart(ordinary, kartItem.itemId);`), map: null }; }
       return null;
     },
-    buildEnd() { for (const n of ["rider", "seat"]) if (!done.has(n)) this.error("hook not reached: " + n); },
+    buildEnd() { for (const n of ["rider", "seat", "kart"]) if (!done.has(n)) this.error("hook not reached: " + n); },
     // data files of the enabled mods are served next to the page
     closeBundle() { for (const { id, m } of mods) for (const f of m.data ?? []) { const to = join(root, "build", "mods", id, f); mkdirSync(dirname(to), { recursive: true }); cpSync(join(root, "mods", id, f), to); } },
   };

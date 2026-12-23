@@ -17,6 +17,15 @@ node loader/build.mjs                                # writes ./build/ (never co
 
 Open `editor/index.html` (any static server, e.g. `python3 -m http.server`) to create, import, preview, validate and pack mods.
 
+## Included mods
+
+| mod | what | code |
+|---|---|---|
+| `claude-lady` | rider model, six faces, seated and finish poses (arms folded) | yes |
+| `claude-paint` | recolour of three karts, mark on the body | yes |
+
+What is and is not inside them: [docs/provenance.md](docs/provenance.md). More (dress, racing suit) are coming.
+
 ## Make a mod
 
 1. `node cli/kartmod.mjs new my-mod`, or use the editor.
