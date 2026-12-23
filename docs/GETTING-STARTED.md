@@ -3,7 +3,8 @@
 KartSim Mods adds riders, outfits, kart paint and face packs to **your own copy of KartSim**. It never edits KartSim and contains no game files.
 
 ## What you need
-- A working KartSim checkout (see its README: Git LFS, Node.js 22+, Go, MySQL, Redis — or Docker). Run `npm install` once inside its `client/` folder.
+- A **source checkout** of KartSim, a community rebuild of the web game: <https://github.com/kbl13350/KartSim> (public; the repository has no license file, so this project never copies any of it). Follow its README: Git LFS, Node.js 22+, Go, MySQL 8.4, Redis 7. Start it with `./run-full-local.sh`, and run `npm install` once inside its `client/` folder.
+- Only have KartSim's Docker images or a hosted copy? Those are not supported yet: the mod loader needs the client *source* (it adds three small hooks while building) and talks to the backend on port 8787, which Docker does not expose.
 - Node.js **22.2 or newer** for the tools here.
 
 ## Install and see it in the game (5 steps)

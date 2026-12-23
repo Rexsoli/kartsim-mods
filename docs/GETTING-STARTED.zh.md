@@ -3,7 +3,8 @@
 KartSim Mods 给**你自己那份 KartSim** 加车手、服装、车辆涂装和表情包。它不修改 KartSim，也不含任何游戏文件。
 
 ## 需要什么
-- 能运行的 KartSim（见它的 README：Git LFS、Node.js 22+、Go、MySQL、Redis，或者 Docker）。在它的 `client/` 里运行一次 `npm install`。
+- KartSim 的**源码**（跑跑卡丁车网页版的社区重建）：<https://github.com/kbl13350/KartSim>（公开仓库；它根目录没有许可证文件，所以本项目不拷贝它的任何内容）。照它的 README：Git LFS、Node.js 22+、Go、MySQL 8.4、Redis 7，用 `./run-full-local.sh` 启动，并在它的 `client/` 里运行一次 `npm install`。
+- 只有 KartSim 的 Docker 镜像或别人搭的网页版？目前不支持：加载器需要客户端**源码**（构建时加三个小钩子），并且要连后端的 8787 端口，而 Docker 没有对外开放这个端口。
 - 本工具需要 Node.js **22.2 或更新**。
 
 ## 安装并在游戏里看到（5 步）
