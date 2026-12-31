@@ -2,7 +2,9 @@
 
 [![林间采集与晴日轻装人设图](docs/wardrobe.jpg)](https://track-lookbook.awakebeak256.chatgpt.site)
 
-**[打开赛道衣橱 · 浏览 10 套服装](https://track-lookbook.awakebeak256.chatgpt.site)**　·　[服装选择与安装](docs/wardrobe.md)
+**赛道衣橱**　<https://track-lookbook.awakebeak256.chatgpt.site>
+
+点击上方人设图，浏览全部 10 套服装。[查看服装选择与安装方法](docs/wardrobe.md)
 
 **需要你自己搭好 KartSim 的源码版并能运行；Docker 和在线网站暂不支持。**
 
