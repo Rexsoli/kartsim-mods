@@ -4,7 +4,8 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSy
 import { join, resolve, relative, dirname, sep, isAbsolute } from "node:path";
 import { zipSync, unzipSync } from "./zip.mjs";
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
+import {fileURLToPath,pathToFileURL} from "node:url";
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = ["rider", "outfit", "kart-paint", "motion", "other"];
 const out = (s) => process.stdout.write(s + "\n");
 const die = (s) => { process.stderr.write("error: " + s + "\n"); process.exit(1); };
@@ -38,7 +39,7 @@ export function validate(dir) {
 function walk(dir, base = dir) { return readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p, base) : [relative(base, p).split(sep).join("/")]; }); }
 
 const cmd = process.argv[2], arg = process.argv[3];
-if (import.meta.url === "file://" + process.argv[1]) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
 
 function main() {
   if (cmd === "new") {

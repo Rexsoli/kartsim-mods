@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "claude-lady-estate",
+  "name": {"zh": "墨绿礼服大小姐", "en": "Lady Claude · Estate"},
+  "version": "1.0.0",
+  "author": "Rexsoli",
+  "description": {
+    "zh": "侧分低盘发、墨绿礼服与斜戴礼帽。低音炮 V1 专用。使用 ?skin=claude&outfit=classic&estateBike=1&celebrate=tea。",
+    "en": "Low Bass V1 only. Use ?skin=claude&outfit=classic&estateBike=1&celebrate=tea."
+  },
+  "license": "MIT (code) AND CC-BY-NC-4.0 (model)",
+  "types": ["rider"],
+  "karts": [1449],
+  "requires": ["claude-lady"],
+  "code": "mod.js",
+  "data": [],
+  "options": { "estateBike": ["0", "1"] }
+}

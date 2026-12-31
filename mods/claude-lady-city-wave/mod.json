@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "claude-lady-city-wave",
+  "name": {
+    "en": "Sunny Streetwear",
+    "zh": "晴日轻装"
+  },
+  "author": "Rexsoli",
+  "version": "1.0.0",
+  "license": "MIT (code) AND CC-BY-NC-4.0 (model)",
+  "types": [
+    "rider"
+  ],
+  "karts": [
+    1449
+  ],
+  "requires": [
+    "claude-lady"
+  ],
+  "code": "mod.js",
+  "data": [],
+  "options": {
+    "routeBike": [
+      "city-wave"
+    ]
+  }
+}

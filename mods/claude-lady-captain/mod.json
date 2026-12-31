@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "claude-lady-captain",
+  "name": {
+    "en": "Lady Claude: Captain",
+    "zh": "克劳德大小姐：船长长外套"
+  },
+  "author": "Rexsoli",
+  "version": "0.1.0",
+  "license": "CC-BY-NC-4.0",
+  "types": [
+    "outfit"
+  ],
+  "karts": [
+    "*"
+  ],
+  "requires": [
+    "claude-lady",
+    "claude-lady-pirate"
+  ],
+  "slot": "outfit",
+  "data": [
+    "rider-captain.bin"
+  ],
+  "code": null,
+  "options": {
+    "outfit": [
+      "captain"
+    ]
+  }
+}

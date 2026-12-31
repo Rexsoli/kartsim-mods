@@ -1,5 +1,9 @@
 # KartSim Mods
 
+[![Forest Forager and Sunny Streetwear character sheets](docs/wardrobe.jpg)](https://track-lookbook.awakebeak256.chatgpt.site)
+
+**[Open the lookbook · 10 outfits](https://track-lookbook.awakebeak256.chatgpt.site)**　·　[Installation and outfit selectors](docs/wardrobe.md)
+
 **English · [中文](README.zh.md)**
 
 **You need your own KartSim source checkout set up and running; Docker images and hosted websites are not supported yet.**
@@ -25,6 +29,10 @@ node loader/dev.mjs                                        # with KartSim's own 
 | `claude-lady` | rider model, six faces, seated and finish poses (arms folded) | yes |
 | `claude-paint` | recolour of three karts, mark on the body | yes |
 | `claude-lady-dress`, `claude-lady-racing` | outfits for claude-lady (data only; one is worn at a time) | no |
+| `claude-lady-pirate`, `claude-lady-captain` | Pirate and Captain with a shared tricorn | no |
+| `claude-lady-alchemist`, `claude-lady-steampunk`, `claude-lady-estate` | Alchemist, Steampunk and Emerald Gown | yes |
+| `claude-lady-city-wave`, `claude-lady-forest` | Sunny Streetwear and Forest Forager | yes |
+| `claude-lady-finish` | optional tea action | no |
 
 What is and is not inside them: [docs/provenance.md](docs/provenance.md).
 

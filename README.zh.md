@@ -1,5 +1,9 @@
 # KartSim Mods（中文）
 
+[![林间采集与晴日轻装人设图](docs/wardrobe.jpg)](https://track-lookbook.awakebeak256.chatgpt.site)
+
+**[打开赛道衣橱 · 浏览 10 套服装](https://track-lookbook.awakebeak256.chatgpt.site)**　·　[服装选择与安装](docs/wardrobe.md)
+
 **需要你自己搭好 KartSim 的源码版并能运行；Docker 和在线网站暂不支持。**
 
 给你自己那份 KartSim 做和分享 mod 的独立工具包：车手、服装、车辆涂装、动作和表情。**它不修改 KartSim**：只读取你本机的 KartSim 源码，把自己的页面构建到本文件夹的 `build/`。想还原，直接打开原版，或在网址后加 `?mods=off`。
@@ -23,6 +27,10 @@ node loader/dev.mjs                                        # KartSim 自己的�
 | `claude-lady` | 车手模型、六个表情、坐姿和冲线抱胸动作 | 是 |
 | `claude-paint` | 三辆车的配色和车身标志 | 是 |
 | `claude-lady-dress`、`claude-lady-racing` | claude-lady 的两套衣服（只有数据，一次只穿一套） | 否 |
+| `claude-lady-pirate`、`claude-lady-captain` | 海盗短装、船长长外套，共用三角帽 | 否 |
+| `claude-lady-alchemist`、`claude-lady-steampunk`、`claude-lady-estate` | 炼金术士、蒸汽朋克、墨绿礼服 | 是 |
+| `claude-lady-city-wave`、`claude-lady-forest` | 晴日轻装、林间采集 | 是 |
+| `claude-lady-finish` | 可选喝茶动作 | 否 |
 
 哪些在包里、哪些在运行时从你的游戏里读：见 [docs/provenance.md](docs/provenance.md)。
 

@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "claude-lady-finish",
+  "name": {
+    "en": "Lady Claude · Tea",
+    "zh": "克劳德 · 喝茶动作"
+  },
+  "author": "Rexsoli",
+  "version": "0.2.0",
+  "license": "MIT",
+  "types": [
+    "motion"
+  ],
+  "karts": [
+    "*"
+  ],
+  "requires": [
+    "claude-lady"
+  ],
+  "data": [
+    "finish.json"
+  ],
+  "code": null,
+  "options": {
+    "celebrate": [
+      "arms",
+      "tea"
+    ],
+    "drive": [
+      "off"
+    ]
+  }
+}

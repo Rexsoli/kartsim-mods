@@ -21,12 +21,12 @@ function plugin() {
     async resolveId(id, importer, opts) {
       if (id === "virtual:kartmods") return "\0kartmods";
       // mod code may import packages the game uses (e.g. three): look them up in the game's own node_modules
-      if (importer && importer.startsWith(join(root, "mods") + "/") && /^[@a-z]/.test(id) && !id.startsWith("virtual:")) return this.resolve(id, join(client, "package.json"), { ...opts, skipSelf: true });
+      if (importer && importer.replaceAll("\\", "/").startsWith(join(root, "mods").replaceAll("\\", "/") + "/") && /^[@a-z]/.test(id) && !id.startsWith("virtual:")) return this.resolve(id, join(client, "package.json"), { ...opts, skipSelf: true });
       return null;
     },
     load(id) {
       if (id !== "\0kartmods") return null;
-      const imports = mods.filter(({ m }) => m.code).map(({ id, m }, i) => `import mod${i} from ${JSON.stringify(join(root, "mods", id, m.code))};`).join("\n");
+      const imports = mods.filter(({ m }) => m.code).map(({ id, m }, i) => `import mod${i} from ${JSON.stringify(join(root, "mods", id, m.code).replaceAll("\\", "/"))};`).join("\n");
       const list = mods.map(({ id, m }, i) => `{ id: ${JSON.stringify(id)}, manifest: ${JSON.stringify(m)}, code: ${m.code ? "mod" + mods.filter(x => x.m.code).findIndex(x => x.id === id) : "null"} }`).join(",");
       return `${imports}
 const mods = [${list}];
@@ -41,6 +41,7 @@ export async function dressedKart(imported, kartItem) { if (off) return; for (co
 export const loaded = mods.map(m => m.id);`;
     },
     transform(code, id) {
+      code = code.replaceAll("\r\n", "\n");
       const p = id.split("?")[0].replace(/\\/g, "/");
       if (p.endsWith(RIDER)) { if (code.split(RIDER_FIND).length !== 2) this.error("rider hook: place not found once (KartSim changed?)"); done.add("rider");
         return { code: `import { skinnedRider } from "virtual:kartmods";\n` + code.replace(RIDER_FIND, `${RIDER_FIND}\n  const dressed = await skinnedRider(loadCharacterAsset, [owner, path, item, motionSource, animationType, includeF54, environment, stageBinding, linkMode, profile, outlineBatch, award, ops]);\n  if (dressed) return dressed;`), map: null }; }
@@ -57,11 +58,17 @@ export const loaded = mods.map(m => m.id);`;
         const m = /^\/mods\/([a-z0-9-]+)\/(.+?)(?:\?.*)?$/.exec(req.url ?? ""); const mod = m && mods.find((x) => x.id === m[1]);
         const rel = m && decodeURIComponent(m[2]); if (!mod || !rel || rel.split("/").includes("..") || !(mod.m.data ?? []).includes(rel)) return next();
         const f = join(mod.dir, rel); if (!existsSync(f)) return next();
-        res.setHeader("Content-Type", /\.png$/.test(f) ? "image/png" : "application/octet-stream"); res.end(readFileSync(f));
+        res.setHeader("Content-Type", /\.ttf$/.test(f) ? "font/ttf" : /\.png$/.test(f) ? "image/png" : /\.jpg$/.test(f) ? "image/jpeg" : "application/octet-stream"); res.end(readFileSync(f));
       });
     },
     // data files of the enabled mods are served next to the page
-    closeBundle() { for (const { id, m } of mods) for (const f of m.data ?? []) { const to = join(root, "build", "mods", id, f); mkdirSync(dirname(to), { recursive: true }); cpSync(join(root, "mods", id, f), to); } },
+    closeBundle() {
+      for (const { id, m } of mods) for (const f of m.data ?? []) {
+        const to = join(root, "build", "mods", id, f);
+        mkdirSync(dirname(to), { recursive: true });
+        cpSync(join(root, "mods", id, f), to);
+      }
+    },
   };
 }
 const { default: base } = await import(pathToFileURL(join(client, config)).href);
