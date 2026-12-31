@@ -2,7 +2,9 @@
 
 [![Forest Forager and Sunny Streetwear character sheets](docs/wardrobe.jpg)](https://track-lookbook.awakebeak256.chatgpt.site)
 
-**[Open the lookbook · 10 outfits](https://track-lookbook.awakebeak256.chatgpt.site)**　·　[Installation and outfit selectors](docs/wardrobe.md)
+**Track Lookbook · 赛道衣橱**　<https://track-lookbook.awakebeak256.chatgpt.site>
+
+Click the character sheet above to browse all 10 outfits. [Choose and install an outfit](docs/wardrobe.md)
 
 **English · [中文](README.zh.md)**
 
