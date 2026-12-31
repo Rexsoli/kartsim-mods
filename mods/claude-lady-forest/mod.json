@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "claude-lady-forest",
+  "name": {
+    "en": "Forest Forager",
+    "zh": "林间采集"
+  },
+  "author": "Rexsoli",
+  "version": "1.0.0",
+  "license": "MIT (code) AND CC-BY-NC-4.0 (model)",
+  "types": [
+    "rider"
+  ],
+  "karts": [
+    1449
+  ],
+  "requires": [
+    "claude-lady"
+  ],
+  "code": "mod.js",
+  "data": [],
+  "options": {
+    "routeBike": [
+      "forest"
+    ]
+  }
+}

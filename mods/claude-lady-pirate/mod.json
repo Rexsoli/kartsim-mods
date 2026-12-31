@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "claude-lady-pirate",
+  "name": {
+    "en": "Lady Claude: Pirate",
+    "zh": "克劳德大小姐：海盗短装"
+  },
+  "author": "Rexsoli",
+  "version": "0.1.0",
+  "license": "CC-BY-NC-4.0",
+  "types": [
+    "outfit"
+  ],
+  "karts": [
+    "*"
+  ],
+  "requires": [
+    "claude-lady"
+  ],
+  "slot": "outfit",
+  "data": [
+    "rider-pirate.bin",
+    "hat-pirate.bin",
+    "hat-pirate.jpg"
+  ],
+  "code": null,
+  "options": {
+    "outfit": [
+      "pirate"
+    ]
+  }
+}

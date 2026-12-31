@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "claude-lady-steampunk",
+  "name": {
+    "zh": "矿山 · 蒸汽朋克大小姐",
+    "en": "Lady Claude Steampunk · Mine"
+  },
+  "version": "1.0.3",
+  "author": "Rexsoli",
+  "description": {
+    "zh": "低音炮 V1 专用。铜橙迎风卷发、青色护目镜、象牙白披肩与墨绿裙。使用 ?skin=claude&outfit=classic&steamBike=1。",
+    "en": "Low Bass V1 only. Use ?skin=claude&outfit=classic&steamBike=1."
+  },
+  "license": "MIT (code) AND CC-BY-NC-4.0 (model)",
+  "types": ["rider"],
+  "karts": [1449],
+  "requires": ["claude-lady"],
+  "code": "mod.js",
+  "data": [],
+  "options": { "steamBike": ["0", "1"] }
+}
